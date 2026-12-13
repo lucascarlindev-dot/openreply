@@ -105,6 +105,11 @@ describe("Instagram OAuth callback", () => {
     expect(urls()[2]).toContain("/ig1?");
     expect(urls()[2]).not.toContain("user_id");
     expect(urls()[3]).toMatch(/\/ig1\/subscribed_apps$/);
+    // Button taps on the follow gate arrive on messaging_postbacks, a field of
+    // its own on graph.facebook.com: without it they never reach the webhook.
+    expect(JSON.parse(String(fetchMock.mock.calls[3][1]?.body))).toEqual({
+      subscribed_fields: ["comments", "messages", "messaging_postbacks"],
+    });
     expect(urls()[4]).toContain("/ig2?");
     expect(mockPrisma.instagramAccount.create).toHaveBeenCalledTimes(2);
     expect(mockPrisma.instagramAccount.create).toHaveBeenCalledWith({
